@@ -35,4 +35,5 @@ Owner (`role:'owner'`) selalu boleh semua.
 - `penjualan` (Owner/Admin) & `penjualan_operator` (ringkasan bulanan per SKU, dibaca Stok Manager untuk "laku/bln").
 - `penjualan_custom/{YYYY-MM}` (Owner/Admin) — barang custom dari laporan Olsera "Item Penjualan" (Analitik tab 🧵); `penjualan_custom_ringkas/{YYYY-MM}` qty per jenis, dibaca Stok Manager → kebutuhan bahan custom di Daftar Belanja (resep di harmoni-stok `resep_custom`).
 - `resep_custom` `{list:[{kata, bahan:[{sku,nama,qty}]}]}` — salinan resep bahan custom dari Stok Manager (asli di harmoni-stok `resep_custom`), dibaca Analitik untuk kolom **Laku Gabungan** (terjual langsung + terpakai custom).
+- `upload_data/{id}` (koleksi, bukan settings) — riwayat upload data penjualan Analitik (siapa, kapan, file, bulan, status). Staff Analitik upload → `status:'menunggu'` + data mentah di `upload_data/{id}/bulan/*`, baru diolah ke `penjualan` setelah Owner/Admin HQ menekan Setujui.
 - `foto_produk/{NAMA_PRODUK}` atau `{NAMA_PRODUK__VARIAN}` `{foto (dataURL JPEG ≤480px), produk, varian, oleh, at}` — foto barang di tabel Top Produk & Inventori Analitik; tulis Owner/Admin Analitik, baca Analitik & Stok Manager.

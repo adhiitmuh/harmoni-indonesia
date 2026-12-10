@@ -130,6 +130,21 @@ service cloud.firestore {
     match /penjualan_custom/{docId} {
       allow read, write: if adminHQ();
     }
+    // Riwayat upload data penjualan Analitik + antrean upload Staff (diolah setelah disetujui Owner/Admin HQ)
+    // {olehUid, oleh, at, files, bulan, baris, status: menunggu|disetujui|ditolak|langsung, diputusOleh, diputusAt, alasan}
+    match /upload_data/{id} {
+      allow read: if adminHQ() || (punyaApp('harmoni_analitik') && resource.data.olehUid == request.auth.uid);
+      allow create: if punyaApp('harmoni_analitik') && request.resource.data.olehUid == request.auth.uid
+        && (request.resource.data.status == 'menunggu' || (request.resource.data.status == 'langsung' && adminHQ()));
+      allow update, delete: if adminHQ();
+      // Data mentah per bulan: ditulis pengupload saat masih menunggu, dibaca & dihapus Owner/Admin HQ
+      match /bulan/{b} {
+        allow read, delete: if adminHQ();
+        allow create: if punyaApp('harmoni_analitik')
+          && get(/databases/$(database)/documents/upload_data/$(id)).data.olehUid == request.auth.uid
+          && get(/databases/$(database)/documents/upload_data/$(id)).data.status == 'menunggu';
+      }
+    }
     // Ringkasan qty custom per jenis per bulan (tanpa omzet/pelanggan) — dibaca Stok Manager untuk kebutuhan bahan
     match /penjualan_custom_ringkas/{docId} {
       allow read: if punyaApp('harmoni_analitik') || punyaApp('harmoni_stok');
