@@ -53,6 +53,12 @@ service cloud.firestore {
     match /shared/{document=**} {
       allow read, write: if isAktif();
     }
+    // Harga penjahit per toko {h:{produk:{ukuran:modal}}} — diterbitkan Sistem Penjahit (Admin/Owner),
+    // dibaca Stok Manager (Harmoni Indonesia) & Analitik (outlet mandiri Harmonis Sentral)
+    match /harga_penjahit/{tokoId} {
+      allow read: if isAktif();
+      allow write: if punyaApp('sistem_penjahit');
+    }
     match /settings/{docId} {
       allow read, write: if isAktif();
     }
