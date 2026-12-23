@@ -40,8 +40,15 @@ service cloud.firestore {
     }
 
     // Data Sistem Penjahit — hanya user yang sudah disetujui (aktif)
-    match /toko/{document=**} {
-      allow read, write: if isAktif();
+    // Sistem Penjahit per toko. Harmonis Mandiri Utama (selisih harga Owner) hanya untuk Owner.
+    function bolehToko(tokoId) {
+      return (tokoId != 'harmonis_mandiri_utama' && isAktif()) || isOwner();
+    }
+    match /toko/{tokoId} {
+      allow read, write: if bolehToko(tokoId);
+    }
+    match /toko/{tokoId}/{rest=**} {
+      allow read, write: if bolehToko(tokoId);
     }
     match /shared/{document=**} {
       allow read, write: if isAktif();
